@@ -2,14 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="البيض والسمان">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+    <link id="favicon-icon" rel="icon" type="image/png" href="">
     <title>نظام توزيع البيض والسمان Pro - إدارة الديون والمخزون والأرباح</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Cairo', sans-serif; }
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800">
@@ -344,11 +354,113 @@
     </div>
 
     <script>
+        // --- تهيئة التثبيت على الهواتف (PWA Manifest + Icons + Service Worker) ---
+        function generateAppIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // خلفية داكنة متناسقة مع هوية التطبيق
+            ctx.fillStyle = '#0f172a';
+            const radius = Math.round(size * 0.22);
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // إطار ذهبي داخلي خفيف
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = Math.max(4, Math.round(size * 0.03));
+            ctx.stroke();
+
+            // رمز البيض في المنتصف
+            ctx.font = `${Math.round(size * 0.48)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🥚', size / 2, size * 0.46);
+
+            // نص سفلي مختصر
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = `bold ${Math.round(size * 0.12)}px Cairo, sans-serif`;
+            ctx.fillText('البيض والسمان', size / 2, size * 0.80);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function initMobileInstallSupport() {
+            const icon192 = generateAppIcon(192);
+            const icon512 = generateAppIcon(512);
+
+            const appleIcon = document.getElementById('apple-touch-icon');
+            if (appleIcon) appleIcon.href = icon192;
+
+            const favIcon = document.getElementById('favicon-icon');
+            if (favIcon) favIcon.href = icon192;
+
+            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            const scopeUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1) || './';
+
+            const manifestObj = {
+                name: 'نظام توزيع البيض والسمان Pro',
+                short_name: 'البيض والسمان',
+                description: 'إدارة الديون والمخزون والأرباح - توزيع البيض والسمان',
+                start_url: baseUrl,
+                scope: scopeUrl,
+                display: 'standalone',
+                orientation: 'portrait-primary',
+                background_color: '#f1f5f9',
+                theme_color: '#0f172a',
+                dir: 'rtl',
+                lang: 'ar',
+                icons: [
+                    { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                    { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestLink = document.getElementById('pwa-manifest');
+            if (manifestLink) {
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+            }
+
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                const swScript = `
+                    const CACHE_NAME = 'eggs-quail-pro-v1';
+                    self.addEventListener('install', (event) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (event) => {
+                        event.waitUntil(self.clients.claim());
+                    });
+                    self.addEventListener('fetch', (event) => {
+                        if (event.request.method !== 'GET') return;
+                        event.respondWith(
+                            fetch(event.request).catch(() => caches.match(event.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swScript], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+        }
+
+        initMobileInstallSupport();
+
+        // --- إعدادات قاعدة البيانات السحابية والعمليات ---
         const SUPABASE_URL = 'https://fvsfeysalnnlsbacxnni.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2c2ZleXNhbG5ubHNiYWN4bm5pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MTMxMDEsImV4cCI6MjEwOTM4OTEwMX0.VzKEBVyMbbTwIIsrFkBYCCbj2eN9MTRx6M1wEMCWFTE';
         
         const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
         let cls = [], prds = [], ords = [], exps = [];
         let eCID = null, ePID = null, selectedDebtClient = null;
         let html5QrcodeScanner = null;
@@ -362,7 +474,7 @@
             const d = String(n.getDate()).padStart(2, '0');
             const hr = String(n.getHours()).padStart(2, '0');
             const min = String(n.getMinutes()).padStart(2, '0');
-            return ${y}/${m}/${d} - ${hr}:${min};
+            return `${y}/${m}/${d} - ${hr}:${min}`;
         }
 
         setInterval(() => {
@@ -391,7 +503,6 @@
             let { data, error } = await dbClient.from('orders').select('*');
             if (!error) {
                 const allRecords = data || [];
-                // فصل الوصولات الحقيقية عن سجلات المصاريف المخزنة سحابياً في نفس الجدول
                 ords = allRecords.filter(r => r.client_name !== EXPENSE_MARKER);
                 exps = allRecords.filter(r => r.client_name === EXPENSE_MARKER).map(r => ({
                     id: r.id,
@@ -412,7 +523,6 @@
             document.querySelectorAll('.sec').forEach(el => el.classList.add('hidden'));
             const targetSec = document.getElementById('v-' + id);
             if (targetSec) targetSec.classList.remove('hidden');
-
             document.querySelectorAll('aside nav button').forEach(b => {
                 b.className = "whitespace-nowrap px-3 py-2 md:px-4 md:py-3 rounded-xl font-bold text-xs md:text-sm text-slate-300 hover:bg-slate-800 flex items-center gap-2 flex-shrink-0";
             });
@@ -444,12 +554,11 @@
             if(n==='expense') { ['ex-title', 'ex-amount'].forEach(i => document.getElementById(i).value = ''); }
         };
 
-        // إدارة المصاريف اليومية سحابياً بدون الحاجة لأي جدول إضافي
         function rExps() {
             const tb = document.getElementById('tb-expenses');
             if (!tb) return;
             if (exps.length === 0) {
-                tb.innerHTML = <tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد مصاريف مسجلة حتى الآن</td></tr>;
+                tb.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد مصاريف مسجلة حتى الآن</td></tr>`;
                 return;
             }
             tb.innerHTML = [...exps].reverse().map(ex => `<tr>
@@ -467,7 +576,6 @@
             const amount = parseFloat(document.getElementById('ex-amount').value) || 0;
             if (!title) { alert('الرجاء إدخال سبب أو بيان المصروف (مثال: كهرباء)'); return; }
             if (amount <= 0) { alert('الرجاء إدخال مبلغ صحيح أكبر من الصفر'); return; }
-
             const newExpRecord = {
                 did: Math.floor(1000 + Math.random() * 9000),
                 client_name: EXPENSE_MARKER,
@@ -476,7 +584,6 @@
                 paid_amount: amount,
                 created_at: dt()
             };
-
             const { error } = await dbClient.from('orders').insert([newExpRecord]);
             if (error) {
                 alert('حدث خطأ أثناء حفظ المصروف: ' + error.message);
@@ -496,7 +603,7 @@
 
         function popSel() {
             const oc = document.getElementById('o-client');
-            if(oc) oc.innerHTML = '<option value="">اختر المحل...</option>' + cls.map(c => <option value="${c.name}">${c.name}</option>).join('');
+            if(oc) oc.innerHTML = '<option value="">اختر المحل...</option>' + cls.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
         }
 
         function rCls() {
@@ -513,17 +620,16 @@
         }
 
         function getExpBadge(expDateStr) {
-            if (!expDateStr) return <span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs">غير محدد</span>;
+            if (!expDateStr) return `<span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs">غير محدد</span>`;
             const now = new Date();
             const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
             const today = new Date(todayStr);
             const expDate = new Date(expDateStr);
             const diffDays = Math.round((expDate - today) / (1000 * 60 * 60 * 24));
-
-            if (diffDays < 0) return <span class="bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full text-xs font-mono" style="direction: ltr;">⚠️ منتهي (${expDateStr})</span>;
-            if (diffDays === 0) return <span class="bg-red-500 text-white font-bold px-2.5 py-1 rounded-full text-xs font-mono animate-pulse" style="direction: ltr;">🔥 ينتهي اليوم!</span>;
-            if (diffDays <= 7) return <span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-full text-xs font-mono" style="direction: ltr;">⏳ ينتهي بعد ${diffDays} أيام</span>;
-            return <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-xs font-mono" style="direction: ltr;">✅ صالح حتى ${expDateStr}</span>;
+            if (diffDays < 0) return `<span class="bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full text-xs font-mono" style="direction: ltr;">⚠️ منتهي (${expDateStr})</span>`;
+            if (diffDays === 0) return `<span class="bg-red-500 text-white font-bold px-2.5 py-1 rounded-full text-xs font-mono animate-pulse" style="direction: ltr;">🔥 ينتهي اليوم!</span>`;
+            if (diffDays <= 7) return `<span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-full text-xs font-mono" style="direction: ltr;">⏳ ينتهي بعد ${diffDays} أيام</span>`;
+            return `<span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-xs font-mono" style="direction: ltr;">✅ صالح حتى ${expDateStr}</span>`;
         }
 
         function rPrds() {
@@ -569,7 +675,6 @@
         function rDebts() {
             const tb = document.getElementById('tb-debts');
             if(!tb) return;
-
             let debtsMap = {};
             ords.forEach(o => {
                 if (!o.client_name || o.client_name === EXPENSE_MARKER) return;
@@ -580,29 +685,26 @@
                 let debt = Math.max(0, (o.total_price || 0) - (o.paid_amount || 0));
                 debtsMap[o.client_name].debt += debt;
             });
-
             let entries = Object.values(debtsMap);
-
             if(entries.length === 0) {
-                tb.innerHTML = <tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد ديون أو وصولات مسجلة حالياً</td></tr>;
+                tb.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد ديون أو وصولات مسجلة حالياً</td></tr>`;
                 return;
             }
-
             tb.innerHTML = entries.map(d => `<tr>
                 <td class="p-3 font-bold text-slate-800">${d.client.name}</td>
                 <td class="p-3 font-mono text-xs">${d.client.ph || 'غير محدد'}</td>
                 <td class="p-3 font-bold font-mono ${d.debt > 0 ? 'text-red-600' : 'text-emerald-600'}" style="direction: ltr; text-align: right;">${d.debt.toFixed(2)} DZD</td>
                 <td class="p-3 text-center">
                     ${d.debt > 0 ? 
-                        <button type="button" onclick="openPayDebt('${d.client.name}', ${d.debt})" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs font-bold">💵 تسديد جزء/كل الدين</button> : 
-                        <button type="button" onclick="clearZeroDebtOrders('${d.client.name}')" class="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 mx-auto">🗑️ إزالة من القائمة</button>
+                        `<button type="button" onclick="openPayDebt('${d.client.name}', ${d.debt})" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs font-bold">💵 تسديد جزء/كل الدين</button>` : 
+                        `<button type="button" onclick="clearZeroDebtOrders('${d.client.name}')" class="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 mx-auto">🗑️ إزالة من القائمة</button>`
                     }
                 </td>
             </tr>`).join('');
         }
 
         window.clearZeroDebtOrders = async function(clientName) {
-            if(confirm(هل تريد إزالة سجل ديون (${clientName}) المصفّر من القائمة نهائياً؟)) {
+            if(confirm(`هل تريد إزالة سجل ديون (${clientName}) المصفّر من القائمة نهائياً؟`)) {
                 let targetOrders = ords.filter(o => o.client_name === clientName && ((o.total_price || 0) - (o.paid_amount || 0)) <= 0);
                 for(let ord of targetOrders) {
                     await dbClient.from('orders').delete().eq('id', ord.id);
@@ -627,30 +729,24 @@
             let grossProfit = 0;
             let totSales = 0;
             let todayExpenses = 0;
-
             const now = new Date();
             const todayStr = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0');
-
             ords.forEach(o => {
                 if (o.created_at && o.created_at.startsWith(todayStr)) {
                     totSales += (o.total_price || 0);
                     grossProfit += calcOrderProfit(o);
                 }
             });
-
             exps.forEach(ex => {
                 if (ex.created_at && ex.created_at.startsWith(todayStr)) {
                     todayExpenses += (ex.amount || 0);
                 }
             });
-
             let netProfit = grossProfit - todayExpenses;
-
             const sProfit = document.getElementById('stat-today-profit');
             const sExpenses = document.getElementById('stat-today-expenses');
             const sSales = document.getElementById('stat-today-sales');
             const profitCard = document.getElementById('profit-card');
-
             if(sProfit) sProfit.innerText = netProfit.toFixed(2) + ' DZD';
             if(profitCard) {
                 if (netProfit < 0) {
@@ -678,7 +774,7 @@
                 <div class="flex gap-2 items-center bg-slate-50 p-2 rounded-xl border">
                     <select onchange="updateRowItem(${idx}, this.value)" class="flex-1 border p-2 rounded-lg text-xs md:text-sm bg-white">
                         <option value="">اختر المنتوج...</option>
-                        ${prds.map(p => <option value="${p.name}" ${p.name === row.name ? 'selected' : ''}>${p.name} (سعر: ${p.sel} دج)</option>).join('')}
+                        ${prds.map(p => `<option value="${p.name}" ${p.name === row.name ? 'selected' : ''}>${p.name} (سعر: ${p.sel} دج)</option>`).join('')}
                     </select>
                     <input type="number" min="1" value="${row.qty}" oninput="updateRowQty(${idx}, this.value)" placeholder="الكمية" class="w-20 border p-2 rounded-lg text-xs md:text-sm font-mono" style="direction: ltr; text-align: right;">
                     <input type="number" value="${row.price}" oninput="updateRowPrice(${idx}, this.value)" placeholder="السعر" class="w-24 border p-2 rounded-lg text-xs md:text-sm font-mono" style="direction: ltr; text-align: right;">
@@ -724,19 +820,16 @@
             const clientName = document.getElementById('o-client').value;
             if(!clientName) { alert('الرجاء اختيار المحل التجاري!'); return; }
             if(orderRows.length === 0) { alert('الرجاء إضافة سلعة واحدة على الأقل للوصل!'); return; }
-
             let tot = 0;
             orderRows.forEach(r => tot += (r.qty * r.price));
             let paid = parseFloat(document.getElementById('o-paid').value) || 0;
-
             for(let r of orderRows) {
                 let prd = prds.find(p => p.name === r.name);
                 if(prd && (prd.stock || 0) < r.qty) {
-                    alert(الكمية المطلوبة من (${r.name}) غير متوفرة في المخزون! المتبقي: ${prd.stock});
+                    alert(`الكمية المطلوبة من (${r.name}) غير متوفرة في المخزون! المتبقي: ${prd.stock}`);
                     return;
                 }
             }
-
             let did = Math.floor(1000 + Math.random() * 9000);
             let newOrder = {
                 did: did,
@@ -746,10 +839,8 @@
                 paid_amount: paid,
                 created_at: dt()
             };
-
             let { error } = await dbClient.from('orders').insert([newOrder]);
             if(error) { alert('حدث خطأ أثناء حفظ الوصل: ' + error.message); return; }
-
             for(let r of orderRows) {
                 let prd = prds.find(p => p.name === r.name);
                 if(prd) {
@@ -757,7 +848,6 @@
                     await dbClient.from('products').update({ stock: newStock }).eq('id', prd.id);
                 }
             }
-
             alert('تم حفظ الوصل بنجاح وتم تحديث المخزون ✅');
             clearOrderForm();
             await loadData();
@@ -774,21 +864,18 @@
         window.confirmPayDebt = async function() {
             let payAmount = parseFloat(document.getElementById('debt-pay-amount').value) || 0;
             if(payAmount <= 0) { alert('الرجاء إدخال مبلغ صحيح للتسديد!'); return; }
-
             let targetOrders = ords.filter(o => o.client_name === selectedDebtClient && ((o.total_price || 0) - (o.paid_amount || 0)) > 0);
             if(targetOrders.length === 0) {
                 alert('لا توجد ديون مسجلة لهذا المحل!');
                 cm('pay-debt');
                 return;
             }
-
             let remainingToPay = payAmount;
             for(let ord of targetOrders) {
                 if(remainingToPay <= 0) break;
                 let currentDebtOnOrder = (ord.total_price || 0) - (ord.paid_amount || 0);
                 let amountToApply = Math.min(remainingToPay, currentDebtOnOrder);
                 let newPaidAmount = (ord.paid_amount || 0) + amountToApply;
-
                 let { error } = await dbClient.from('orders').update({ paid_amount: newPaidAmount }).eq('id', ord.id);
                 if(error) {
                     alert('خطأ أثناء تحديث السداد: ' + error.message);
@@ -796,7 +883,6 @@
                 }
                 remainingToPay -= amountToApply;
             }
-
             cm('pay-debt');
             alert('تم تسجيل عملية التسديد بنجاح ✅');
             await loadData();
@@ -807,7 +893,6 @@
             let ph = document.getElementById('c-ph').value;
             let ad = document.getElementById('c-ad').value;
             if(!name) { alert('أدخل اسم المحل'); return; }
-
             if(eCID) {
                 await dbClient.from('clients').update({ name, ph, ad }).eq('id', eCID);
             } else {
@@ -841,7 +926,6 @@
             let stock = parseInt(document.getElementById('p-stock').value) || 0;
             let exp = document.getElementById('p-exp').value;
             if(!name) { alert('أدخل اسم المنتوج'); return; }
-
             if(ePID) {
                 await dbClient.from('products').update({ name, bc, buy_price, sel, stock, exp }).eq('id', ePID);
             } else {
@@ -917,7 +1001,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${(o.items || []).map(i => <tr><td>${i.name}</td><td>${i.qty}</td><td>${i.price} دج</td><td>${i.qty * i.price} دج</td></tr>).join('')}
+                            ${(o.items || []).map(i => `<tr><td>${i.name}</td><td>${i.qty}</td><td>${i.price} دج</td><td>${i.qty * i.price} دج</td></tr>`).join('')}
                         </tbody>
                     </table>
                     <div style="margin-top: 15px; font-size: 13px;">
