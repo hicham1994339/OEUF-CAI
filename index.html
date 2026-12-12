@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="بلال للبيض والسمان">
-    <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
+    <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png">
     <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png">
     <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png">
@@ -24,18 +24,6 @@
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800">
-    <!-- شريط تثبيت التطبيق للهواتف (أندرويد وآيفون) -->
-    <div id="pwa-install-banner" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-xs md:text-sm font-bold flex items-center justify-between gap-3 sticky top-0 z-50 shadow-md">
-        <div class="flex items-center gap-2">
-            <span>📲</span>
-            <span id="pwa-install-text">ثبّت تطبيق بلال لتوزيع البيض والسمان على هاتفك للوصول السريع</span>
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" id="pwa-install-btn" onclick="triggerPwaInstall()" class="bg-slate-950 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-800">تثبيت التطبيق</button>
-            <button type="button" onclick="dismissPwaBanner()" class="bg-amber-600/40 text-slate-950 px-2 py-1 rounded-lg text-xs font-bold">✕</button>
-        </div>
-    </div>
-
     <div class="flex flex-col md:flex-row min-h-screen">
         
         <!-- القائمة الجانبية -->
@@ -49,10 +37,7 @@
                             <p class="text-[9px] md:text-[10px] text-slate-400">الهاتف: 0555688855</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 md:hidden">
-                        <button type="button" id="pwa-header-btn" onclick="triggerPwaInstall()" class="bg-amber-500 text-slate-950 px-2 py-1 rounded text-[11px] font-bold">تثبيت</button>
-                        <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded">سحابي ☁️</span>
-                    </div>
+                    <span class="md:hidden text-xs bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded">سحابي ☁️</span>
                 </div>
                 
                 <nav class="flex md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
@@ -64,20 +49,14 @@
                     <button type="button" onclick="st('clients')" id="nav-clients" class="whitespace-nowrap px-3 py-2 md:px-4 md:py-3 rounded-xl font-bold text-xs md:text-sm text-slate-300 hover:bg-slate-800 flex items-center gap-2 flex-shrink-0">🏪 <span>المحلات</span></button>
                 </nav>
             </div>
-            <div class="hidden md:block space-y-2 border-t border-slate-800 pt-3">
-                <button type="button" id="pwa-sidebar-btn" onclick="triggerPwaInstall()" class="w-full bg-amber-500 text-slate-950 px-3 py-2 rounded-xl text-xs font-bold hover:bg-amber-400 transition">📲 تثبيت التطبيق على الجهاز</button>
-                <div class="text-xs text-slate-500 text-center">بلال لتوزيع البيض والسمان</div>
-            </div>
+            <div class="hidden md:block text-xs text-slate-500 text-center border-t border-slate-800 pt-3">بلال لتوزيع البيض والسمان</div>
         </aside>
 
         <!-- المحتوى الرئيسي -->
         <div class="flex-1 flex flex-col min-w-0">
             <header class="bg-white shadow-sm border-b h-14 md:h-16 flex items-center justify-between px-4 md:px-6">
                 <h2 id="page-title" class="text-base md:text-lg font-bold text-slate-700">كتابة وصل جديد</h2>
-                <div class="flex items-center gap-3">
-                    <button type="button" id="pwa-desktop-btn" onclick="triggerPwaInstall()" class="bg-amber-500/20 text-amber-800 border border-amber-400 px-3 py-1 rounded-lg text-xs font-bold hover:bg-amber-500/30">📲 تثبيت التطبيق</button>
-                    <div class="text-xs text-slate-500 font-mono">📞 0555688855</div>
-                </div>
+                <div class="text-xs text-slate-500 font-mono">📞 0555688855</div>
             </header>
 
             <main class="p-3 md:p-6 space-y-4 md:space-y-6">
@@ -283,24 +262,6 @@
         </div>
     </div>
 
-    <!-- نافذة تعليمات التثبيت على آيفون (iOS) -->
-    <div id="m-ios-install" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl text-right">
-            <h3 class="text-base font-bold text-slate-800">📲 تثبيت التطبيق على iPhone / iPad</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                في متصفح Safari على آيفون، اتبع الخطوات التالية لإضافة <strong>بلال لتوزيع البيض والسمان</strong> إلى الشاشة الرئيسية:
-            </p>
-            <ol class="list-decimal list-inside text-xs text-slate-700 space-y-2 bg-slate-50 p-3 rounded-xl border">
-                <li>اضغط على زر <strong>المشاركة (Share)</strong> أسفل أو أعلى الشاشة.</li>
-                <li>مرّر للأسفل واختر <strong>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</strong>.</li>
-                <li>اضغط على <strong>إضافة (Add)</strong> في الزاوية العلوية.</li>
-            </ol>
-            <div class="flex justify-end">
-                <button type="button" onclick="cm('ios-install')" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">فهمت</button>
-            </div>
-        </div>
-    </div>
-
     <!-- نافذة تسجيل مصروف -->
     <div id="m-expense" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
@@ -394,143 +355,9 @@
     </div>
 
     <script>
-        // إعداد التثبيت على أندرويد وآيفون (PWA) مع دعم تلقائي للملفات
-        let deferredPrompt = null;
-        const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-        (function setupInlineManifest() {
-            const manifestLink = document.getElementById('dynamic-manifest');
-            if (!manifestLink) return;
-            const manifestObj = {
-                id: "./",
-                name: "بلال لتوزيع البيض والسمان Pro",
-                short_name: "بلال للبيض والسمان",
-                description: "إدارة الديون والمخزون والأرباح - بلال لتوزيع البيض والسمان",
-                start_url: "./index.html",
-                scope: "./",
-                display: "standalone",
-                background_color: "#f1f5f9",
-                theme_color: "#0f172a",
-                dir: "rtl",
-                lang: "ar",
-                icons: [
-                    {
-                        src: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png",
-                        sizes: "72x72",
-                        type: "image/png",
-                        purpose: "any"
-                    },
-                    {
-                        src: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png",
-                        sizes: "192x192",
-                        type: "image/png",
-                        purpose: "any"
-                    },
-                    {
-                        src: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png",
-                        sizes: "512x512",
-                        type: "image/png",
-                        purpose: "any maskable"
-                    }
-                ]
-            };
-            fetch('./manifest.json').then((res) => {
-                if (!res.ok) {
-                    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-                    manifestLink.href = URL.createObjectURL(blob);
-                }
-            }).catch(() => {
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-                manifestLink.href = URL.createObjectURL(blob);
-            });
-        })();
-
-        function updatePwaInstallUI() {
-            const banner = document.getElementById('pwa-install-banner');
-            const bannerText = document.getElementById('pwa-install-text');
-            const headerBtn = document.getElementById('pwa-header-btn');
-            const sidebarBtn = document.getElementById('pwa-sidebar-btn');
-            const desktopBtn = document.getElementById('pwa-desktop-btn');
-
-            if (isStandalone) {
-                if (banner) banner.classList.add('hidden');
-                if (headerBtn) headerBtn.classList.add('hidden');
-                if (sidebarBtn) sidebarBtn.classList.add('hidden');
-                if (desktopBtn) desktopBtn.classList.add('hidden');
-                return;
-            }
-
-            if (deferredPrompt) {
-                if (banner) banner.classList.remove('hidden');
-                if (headerBtn) headerBtn.classList.remove('hidden');
-                if (sidebarBtn) sidebarBtn.classList.remove('hidden');
-                if (desktopBtn) desktopBtn.classList.remove('hidden');
-            } else if (isIos) {
-                if (bannerText) bannerText.innerText = 'للتثبيت على آيفون: اضغط مشاركة ثم «إضافة إلى الصفحة الرئيسية»';
-                if (banner) banner.classList.remove('hidden');
-                if (headerBtn) {
-                    headerBtn.innerText = 'تثبيت آيفون';
-                    headerBtn.classList.remove('hidden');
-                }
-            } else {
-                if (headerBtn) headerBtn.classList.remove('hidden');
-                if (sidebarBtn) sidebarBtn.classList.remove('hidden');
-                if (desktopBtn) desktopBtn.classList.remove('hidden');
-            }
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            updatePwaInstallUI();
-        });
-
-        window.triggerPwaInstall = async function() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-                updatePwaInstallUI();
-            } else if (isIos) {
-                om('ios-install');
-            } else {
-                alert('لتثبيت التطبيق على أندرويد: اضغط على قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».');
-            }
-        };
-
-        window.dismissPwaBanner = function() {
-            const banner = document.getElementById('pwa-install-banner');
-            if (banner) banner.classList.add('hidden');
-        };
-
-        window.addEventListener('appinstalled', () => {
-            deferredPrompt = null;
-            updatePwaInstallUI();
-        });
-
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {
-                    const swBlobCode = `
-                        const CACHE_NAME = 'bilal-eggs-quail-inline-v1';
-                        self.addEventListener('install', (e) => {
-                            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./'])));
-                            self.skipWaiting();
-                        });
-                        self.addEventListener('activate', (e) => {
-                            e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
-                            self.clients.claim();
-                        });
-                        self.addEventListener('fetch', (e) => {
-                            if (e.request.method !== 'GET') return;
-                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-                        });
-                    `;
-                    const swUrl = URL.createObjectURL(new Blob([swBlobCode], { type: 'application/javascript' }));
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
-                });
-                updatePwaInstallUI();
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
 
