@@ -217,20 +217,23 @@
 
                 <!-- 4. ديون المحلات -->
                 <div id="v-debts" class="sec space-y-4 hidden">
-                    <div class="flex justify-between items-center">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div>
                             <h3 class="text-lg md:text-xl font-bold">سجل ديون المحلات التجارية</h3>
-                            <p class="text-xs text-slate-500">متابعة وتسديد المستحقات والديون المتبقية</p>
+                            <p class="text-xs text-slate-500">إدارة بيانات المحلات المدانة، إضافة أو تعديل أو حذف أو تسديد الديون</p>
                         </div>
+                        <button type="button" onclick="openAddDebtModal()" class="bg-amber-600 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold hover:bg-amber-700">+ إضافة دين</button>
                     </div>
                     <div class="bg-white rounded-2xl shadow-sm border overflow-x-auto">
-                        <table class="w-full text-right border-collapse min-w-[500px]">
+                        <table class="w-full text-right border-collapse min-w-[780px]">
                             <thead>
                                 <tr class="bg-slate-50 border-b text-xs text-slate-500 uppercase">
                                     <th class="p-3">اسم المحل</th>
                                     <th class="p-3">الهاتف</th>
+                                    <th class="p-3">العنوان</th>
                                     <th class="p-3">إجمالي الديون المتبقية</th>
-                                    <th class="p-3 text-center">تسديد دين / إزالة</th>
+                                    <th class="p-3">البيان / الوصولات</th>
+                                    <th class="p-3 text-center">إجراءات الدين</th>
                                 </tr>
                             </thead>
                             <tbody id="tb-debts" class="divide-y text-xs md:text-sm"></tbody>
@@ -259,6 +262,74 @@
                     </div>
                 </div>
             </main>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة دين جديد -->
+    <div id="m-add-debt" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+            <h3 class="text-base font-bold text-slate-800">➕ إضافة دين لمحل تجاري</h3>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">اختيار محل مسجل (اختياري):</label>
+                <select id="nd-client-select" onchange="fillDebtClientFromSelect()" class="w-full border p-2.5 rounded-xl text-xs md:text-sm bg-slate-50">
+                    <option value="">-- اختر محلاً أو اكتب بياناته بالأسفل --</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">اسم المحل التجاري:</label>
+                <input type="text" id="nd-name" placeholder="اسم المحل التجاري" class="w-full border p-2.5 rounded-xl text-xs md:text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف:</label>
+                <input type="text" id="nd-ph" placeholder="رقم الهاتف" class="w-full border p-2.5 rounded-xl text-xs md:text-sm font-mono">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">عنوان المحل:</label>
+                <input type="text" id="nd-ad" placeholder="عنوان المحل" class="w-full border p-2.5 rounded-xl text-xs md:text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">قيمة الدين (DZD):</label>
+                <input type="number" id="nd-amount" placeholder="0.00" class="w-full border p-2.5 rounded-xl text-xs md:text-sm font-mono" style="direction: ltr; text-align: right;">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظة / بيان الدين:</label>
+                <input type="text" id="nd-note" placeholder="مثال: دين قديم، باقي وصل..." class="w-full border p-2.5 rounded-xl text-xs md:text-sm">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="cm('add-debt')" class="bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold">إلغاء</button>
+                <button type="button" onclick="svManualDebt()" class="bg-amber-600 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-amber-700">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل دين ومعلومات المحل -->
+    <div id="m-edit-debt" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+            <h3 class="text-base font-bold text-blue-700">✏️ تعديل الدين ومعلومات المحل</h3>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">اختر سجل الدين المراد تعديله:</label>
+                <select id="ed-debt-record" onchange="loadSelectedDebtRecord()" class="w-full border p-2.5 rounded-xl text-xs md:text-sm bg-slate-50"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">اسم المحل التجاري:</label>
+                <input type="text" id="ed-debt-name" class="w-full border p-2.5 rounded-xl text-xs md:text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف:</label>
+                <input type="text" id="ed-debt-ph" class="w-full border p-2.5 rounded-xl text-xs md:text-sm font-mono">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">عنوان المحل:</label>
+                <input type="text" id="ed-debt-ad" class="w-full border p-2.5 rounded-xl text-xs md:text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-red-600 mb-1">قيمة الدين المتبقي (DZD):</label>
+                <input type="number" id="ed-debt-amount" class="w-full border p-2.5 rounded-xl text-xs md:text-sm font-mono" style="direction: ltr; text-align: right;">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="cm('edit-debt')" class="bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold">إلغاء</button>
+                <button type="button" onclick="svEditedDebt()" class="bg-blue-600 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-blue-700">حفظ</button>
+            </div>
         </div>
     </div>
 
@@ -443,7 +514,7 @@
         
         const dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         let cls = [], prds = [], ords = [], exps = [];
-        let eCID = null, ePID = null, selectedDebtClient = null;
+        let eCID = null, ePID = null, selectedDebtClient = null, activeDebtRecords = [];
         let html5QrcodeScanner = null;
         let scanTarget = 'order';
         const EXPENSE_MARKER = '_EXPENSE_';
@@ -533,6 +604,8 @@
             if(n==='client') { eCID = null; document.getElementById('mt-client').innerText = "إضافة محل جديد"; ['c-name', 'c-ph', 'c-ad'].forEach(i => document.getElementById(i).value = ''); }
             if(n==='product') { ePID = null; document.getElementById('mt-product').innerText = "إضافة منتوج جديد للمخزون"; ['p-name', 'p-bc', 'p-buy', 'p-sel', 'p-stock', 'p-exp'].forEach(i => document.getElementById(i).value = ''); }
             if(n==='expense') { ['ex-title', 'ex-amount'].forEach(i => document.getElementById(i).value = ''); }
+            if(n==='add-debt') { ['nd-client-select', 'nd-name', 'nd-ph', 'nd-ad', 'nd-amount', 'nd-note'].forEach(i => document.getElementById(i).value = ''); }
+            if(n==='edit-debt') { ['ed-debt-record', 'ed-debt-name', 'ed-debt-ph', 'ed-debt-ad', 'ed-debt-amount'].forEach(i => document.getElementById(i).value = ''); }
         };
 
         function rExps() {
@@ -585,6 +658,8 @@
         function popSel() {
             const oc = document.getElementById('o-client');
             if(oc) oc.innerHTML = '<option value="">اختر المحل...</option>' + cls.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+            const ndSel = document.getElementById('nd-client-select');
+            if(ndSel) ndSel.innerHTML = '<option value="">-- اختر محلاً أو اكتب بياناته بالأسفل --</option>' + cls.map(c => `<option value="${encodeURIComponent(JSON.stringify(c))}">${c.name}</option>`).join('');
         }
 
         function rCls() {
@@ -660,37 +735,178 @@
             ords.forEach(o => {
                 if (!o.client_name || o.client_name === EXPENSE_MARKER) return;
                 if (!debtsMap[o.client_name]) {
-                    let clientObj = cls.find(c => c.name === o.client_name) || { name: o.client_name, ph: 'غير محدد' };
-                    debtsMap[o.client_name] = { client: clientObj, debt: 0, hasOrders: true };
+                    let clientObj = cls.find(c => c.name === o.client_name) || { id: null, name: o.client_name, ph: 'غير محدد', ad: 'غير محدد' };
+                    debtsMap[o.client_name] = { client: clientObj, debt: 0, records: [] };
                 }
                 let debt = Math.max(0, (o.total_price || 0) - (o.paid_amount || 0));
                 debtsMap[o.client_name].debt += debt;
+                debtsMap[o.client_name].records.push(o);
             });
             let entries = Object.values(debtsMap);
             if(entries.length === 0) {
-                tb.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد ديون أو وصولات مسجلة حالياً</td></tr>`;
+                tb.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد ديون أو وصولات مسجلة حالياً</td></tr>`;
                 return;
             }
-            tb.innerHTML = entries.map(d => `<tr>
-                <td class="p-3 font-bold text-slate-800">${d.client.name}</td>
-                <td class="p-3 font-mono text-xs">${d.client.ph || 'غير محدد'}</td>
-                <td class="p-3 font-bold font-mono ${d.debt > 0 ? 'text-red-600' : 'text-emerald-600'}" style="direction: ltr; text-align: right;">${d.debt.toFixed(2)} DZD</td>
-                <td class="p-3 text-center">
-                    ${d.debt > 0 ? 
-                        `<button type="button" onclick="openPayDebt('${d.client.name}', ${d.debt})" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs font-bold">💵 تسديد جزء/كل الدين</button>` : 
-                        `<button type="button" onclick="clearZeroDebtOrders('${d.client.name}')" class="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 mx-auto">🗑️ إزالة من القائمة</button>`
-                    }
-                </td>
-            </tr>`).join('');
+            tb.innerHTML = entries.map(d => {
+                const encodedName = encodeURIComponent(d.client.name);
+                const latestNote = (d.records[d.records.length - 1] && d.records[d.records.length - 1].items && d.records[d.records.length - 1].items[0] && d.records[d.records.length - 1].items[0].name)
+                    ? d.records[d.records.length - 1].items[0].name
+                    : `عدد السجلات: ${d.records.length}`;
+                return `<tr>
+                    <td class="p-3 font-bold text-slate-800">${d.client.name}</td>
+                    <td class="p-3 font-mono text-xs">${d.client.ph || 'غير محدد'}</td>
+                    <td class="p-3 text-xs text-slate-600">${d.client.ad || 'غير محدد'}</td>
+                    <td class="p-3 font-bold font-mono ${d.debt > 0 ? 'text-red-600' : 'text-emerald-600'}" style="direction: ltr; text-align: right;">${d.debt.toFixed(2)} DZD</td>
+                    <td class="p-3 text-xs text-slate-500">${latestNote}</td>
+                    <td class="p-3 text-center">
+                        <div class="flex flex-wrap items-center justify-center gap-1">
+                            ${d.debt > 0 ? `<button type="button" onclick="openPayDebt('${encodedName}', ${d.debt})" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-bold">💵 تسديد</button>` : ''}
+                            <button type="button" onclick="openEditDebtModal('${encodedName}')" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1 rounded text-xs font-bold">✏️ تعديل</button>
+                            <button type="button" onclick="deleteClientDebtRecords('${encodedName}')" class="bg-red-50 text-red-600 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-bold">🗑️ حذف</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
         }
 
-        window.clearZeroDebtOrders = async function(clientName) {
-            if(confirm(`هل تريد إزالة سجل ديون (${clientName}) المصفّر من القائمة نهائياً؟`)) {
-                let targetOrders = ords.filter(o => o.client_name === clientName && ((o.total_price || 0) - (o.paid_amount || 0)) <= 0);
-                for(let ord of targetOrders) {
+        window.openAddDebtModal = function() {
+            popSel();
+            ['nd-client-select', 'nd-name', 'nd-ph', 'nd-ad', 'nd-amount', 'nd-note'].forEach(i => {
+                const el = document.getElementById(i);
+                if (el) el.value = '';
+            });
+            om('add-debt');
+        };
+
+        window.fillDebtClientFromSelect = function() {
+            const raw = document.getElementById('nd-client-select').value;
+            if (!raw) return;
+            try {
+                const c = JSON.parse(decodeURIComponent(raw));
+                document.getElementById('nd-name').value = c.name || '';
+                document.getElementById('nd-ph').value = c.ph || '';
+                document.getElementById('nd-ad').value = c.ad || '';
+            } catch (_) {}
+        };
+
+        window.svManualDebt = async function() {
+            const name = document.getElementById('nd-name').value.trim();
+            const ph = document.getElementById('nd-ph').value.trim();
+            const ad = document.getElementById('nd-ad').value.trim();
+            const amount = parseFloat(document.getElementById('nd-amount').value) || 0;
+            const note = document.getElementById('nd-note').value.trim() || 'دين مسجل يدوياً';
+            if (!name) { alert('الرجاء إدخال اسم المحل التجاري'); return; }
+            if (amount <= 0) { alert('الرجاء إدخال قيمة دين صحيحة أكبر من الصفر'); return; }
+
+            const existingClient = cls.find(c => c.name === name);
+            if (!existingClient) {
+                await dbClient.from('clients').insert([{ name, ph, ad }]);
+            } else if (ph || ad) {
+                await dbClient.from('clients').update({
+                    ph: ph || existingClient.ph || '',
+                    ad: ad || existingClient.ad || ''
+                }).eq('id', existingClient.id);
+            }
+
+            const newDebtOrder = {
+                did: Math.floor(1000 + Math.random() * 9000),
+                client_name: name,
+                items: [{ name: note, qty: 1, price: amount }],
+                total_price: amount,
+                paid_amount: 0,
+                created_at: dt()
+            };
+            const { error } = await dbClient.from('orders').insert([newDebtOrder]);
+            if (error) {
+                alert('حدث خطأ أثناء حفظ الدين: ' + error.message);
+                return;
+            }
+            alert('تم حفظ الدين ومعلومات المحل بنجاح ✅');
+            cm('add-debt');
+            await loadData();
+        };
+
+        window.openEditDebtModal = function(encodedName) {
+            const clientName = decodeURIComponent(encodedName);
+            const clientObj = cls.find(c => c.name === clientName) || { name: clientName, ph: '', ad: '' };
+            activeDebtRecords = ords.filter(o => o.client_name === clientName);
+            const selectEl = document.getElementById('ed-debt-record');
+            if (selectEl) {
+                selectEl.innerHTML = activeDebtRecords.map((r, idx) => {
+                    const rDebt = Math.max(0, (r.total_price || 0) - (r.paid_amount || 0));
+                    return `<option value="${idx}">سجل #BL-${r.did || r.id} (${r.created_at || ''}) - دين: ${rDebt.toFixed(2)} دج</option>`;
+                }).join('');
+                selectEl.value = activeDebtRecords.length > 0 ? String(activeDebtRecords.length - 1) : '0';
+            }
+            document.getElementById('ed-debt-name').value = clientObj.name || clientName;
+            document.getElementById('ed-debt-ph').value = clientObj.ph || '';
+            document.getElementById('ed-debt-ad').value = clientObj.ad || '';
+            loadSelectedDebtRecord();
+            om('edit-debt');
+        };
+
+        window.loadSelectedDebtRecord = function() {
+            const idx = parseInt(document.getElementById('ed-debt-record').value, 10);
+            const rec = activeDebtRecords[idx];
+            if (!rec) {
+                document.getElementById('ed-debt-amount').value = 0;
+                return;
+            }
+            const rDebt = Math.max(0, (rec.total_price || 0) - (rec.paid_amount || 0));
+            document.getElementById('ed-debt-amount').value = rDebt;
+        };
+
+        window.svEditedDebt = async function() {
+            const idx = parseInt(document.getElementById('ed-debt-record').value, 10);
+            const rec = activeDebtRecords[idx];
+            const newName = document.getElementById('ed-debt-name').value.trim();
+            const newPh = document.getElementById('ed-debt-ph').value.trim();
+            const newAd = document.getElementById('ed-debt-ad').value.trim();
+            const newDebtAmount = Math.max(0, parseFloat(document.getElementById('ed-debt-amount').value) || 0);
+
+            if (!newName) { alert('الرجاء إدخال اسم المحل التجاري'); return; }
+
+            const oldName = rec ? rec.client_name : '';
+            const clientObj = cls.find(c => c.name === oldName || c.name === newName);
+            if (clientObj) {
+                await dbClient.from('clients').update({ name: newName, ph: newPh, ad: newAd }).eq('id', clientObj.id);
+            } else {
+                await dbClient.from('clients').insert([{ name: newName, ph: newPh, ad: newAd }]);
+            }
+
+            if (oldName && oldName !== newName) {
+                const sameNameOrders = ords.filter(o => o.client_name === oldName);
+                for (const o of sameNameOrders) {
+                    await dbClient.from('orders').update({ client_name: newName }).eq('id', o.id);
+                }
+            }
+
+            if (rec) {
+                const currentPaid = rec.paid_amount || 0;
+                const updatedTotal = currentPaid + newDebtAmount;
+                const { error } = await dbClient.from('orders').update({
+                    client_name: newName,
+                    total_price: updatedTotal
+                }).eq('id', rec.id);
+                if (error) {
+                    alert('حدث خطأ أثناء حفظ التعديل: ' + error.message);
+                    return;
+                }
+            }
+
+            alert('تم حفظ تعديل الدين ومعلومات المحل بنجاح ✅');
+            cm('edit-debt');
+            await loadData();
+        };
+
+        window.deleteClientDebtRecords = async function(encodedName) {
+            const clientName = decodeURIComponent(encodedName);
+            if (confirm(`هل تريد حذف جميع سجلات الديون والوصولات الخاصة بالمحل (${clientName})؟`)) {
+                const targetOrders = ords.filter(o => o.client_name === clientName);
+                for (const ord of targetOrders) {
                     await dbClient.from('orders').delete().eq('id', ord.id);
                 }
-                alert('تمت الإزالة بنجاح ✅');
+                alert('تم حذف الديون بنجاح ✅');
                 await loadData();
             }
         };
@@ -835,7 +1051,8 @@
             if(shouldPrint) prn(newOrder);
         };
 
-        window.openPayDebt = function(clientName, currentDebt) {
+        window.openPayDebt = function(encodedName, currentDebt) {
+            const clientName = decodeURIComponent(encodedName);
             selectedDebtClient = clientName;
             document.getElementById('debt-client-name').innerText = 'المحل: ' + clientName + ' (الدين الحالي: ' + currentDebt.toFixed(2) + ' دج)';
             document.getElementById('debt-pay-amount').value = currentDebt;
