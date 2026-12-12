@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="البيض والسمان">
-    <link id="pwa-manifest" rel="manifest" href="">
-    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
-    <link id="favicon-icon" rel="icon" type="image/png" href="">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png">
+    <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f95a.png">
     <title>نظام توزيع البيض والسمان Pro - إدارة الديون والمخزون والأرباح</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -354,109 +354,12 @@
     </div>
 
     <script>
-        // --- تهيئة التثبيت على الهواتف (PWA Manifest + Icons + Service Worker) ---
-        function generateAppIcon(size) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-
-            // خلفية داكنة متناسقة مع هوية التطبيق
-            ctx.fillStyle = '#0f172a';
-            const radius = Math.round(size * 0.22);
-            ctx.beginPath();
-            ctx.moveTo(radius, 0);
-            ctx.lineTo(size - radius, 0);
-            ctx.quadraticCurveTo(size, 0, size, radius);
-            ctx.lineTo(size, size - radius);
-            ctx.quadraticCurveTo(size, size, size - radius, size);
-            ctx.lineTo(radius, size);
-            ctx.quadraticCurveTo(0, size, 0, size - radius);
-            ctx.lineTo(0, radius);
-            ctx.quadraticCurveTo(0, 0, radius, 0);
-            ctx.closePath();
-            ctx.fill();
-
-            // إطار ذهبي داخلي خفيف
-            ctx.strokeStyle = '#d97706';
-            ctx.lineWidth = Math.max(4, Math.round(size * 0.03));
-            ctx.stroke();
-
-            // رمز البيض في المنتصف
-            ctx.font = `${Math.round(size * 0.48)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('🥚', size / 2, size * 0.46);
-
-            // نص سفلي مختصر
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = `bold ${Math.round(size * 0.12)}px Cairo, sans-serif`;
-            ctx.fillText('البيض والسمان', size / 2, size * 0.80);
-
-            return canvas.toDataURL('image/png');
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
         }
 
-        function initMobileInstallSupport() {
-            const icon192 = generateAppIcon(192);
-            const icon512 = generateAppIcon(512);
-
-            const appleIcon = document.getElementById('apple-touch-icon');
-            if (appleIcon) appleIcon.href = icon192;
-
-            const favIcon = document.getElementById('favicon-icon');
-            if (favIcon) favIcon.href = icon192;
-
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
-            const scopeUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1) || './';
-
-            const manifestObj = {
-                name: 'نظام توزيع البيض والسمان Pro',
-                short_name: 'البيض والسمان',
-                description: 'إدارة الديون والمخزون والأرباح - توزيع البيض والسمان',
-                start_url: baseUrl,
-                scope: scopeUrl,
-                display: 'standalone',
-                orientation: 'portrait-primary',
-                background_color: '#f1f5f9',
-                theme_color: '#0f172a',
-                dir: 'rtl',
-                lang: 'ar',
-                icons: [
-                    { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-                    { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                ]
-            };
-
-            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-            const manifestLink = document.getElementById('pwa-manifest');
-            if (manifestLink) {
-                manifestLink.href = URL.createObjectURL(manifestBlob);
-            }
-
-            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                const swScript = `
-                    const CACHE_NAME = 'eggs-quail-pro-v1';
-                    self.addEventListener('install', (event) => {
-                        self.skipWaiting();
-                    });
-                    self.addEventListener('activate', (event) => {
-                        event.waitUntil(self.clients.claim());
-                    });
-                    self.addEventListener('fetch', (event) => {
-                        if (event.request.method !== 'GET') return;
-                        event.respondWith(
-                            fetch(event.request).catch(() => caches.match(event.request))
-                        );
-                    });
-                `;
-                const swBlob = new Blob([swScript], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            }
-        }
-
-        initMobileInstallSupport();
-
-        // --- إعدادات قاعدة البيانات السحابية والعمليات ---
         const SUPABASE_URL = 'https://fvsfeysalnnlsbacxnni.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2c2ZleXNhbG5ubHNiYWN4bm5pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MTMxMDEsImV4cCI6MjEwOTM4OTEwMX0.VzKEBVyMbbTwIIsrFkBYCCbj2eN9MTRx6M1wEMCWFTE';
         
